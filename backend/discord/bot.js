@@ -324,15 +324,24 @@ client.on(Events.MessageCreate, async message => {
 /**
  * Check if a user is staff (admin or has staff role)
  * @param {GuildMember} member - The Discord guild member
- * @returns {boolean} True if user is staff
+ * @param {string} guildId - The Discord guild ID
+ * @returns {Promise<boolean>} True if user is staff
  */
-function isStaffMember(member) {
+async function isStaffMember(member, guildId) {
     // Check if user has administrator permission
     if (member.permissions.has(PermissionsBitField.Flags.Administrator)) {
         return true;
     }
+
+    const GuildSettings = require('../models/GuildSettings');
+    const settings = await GuildSettings.findOne({ guildId });
+
+    if (settings && settings.staffRoles && settings.staffRoles.length > 0) {
+        // If specific staff roles are set in db, check against those
+        return member.roles.cache.some(role => settings.staffRoles.includes(role.id));
+    }
     
-    // Define staff role names (case-insensitive)
+    // Fallback: Define staff role names (case-insensitive)
     const staffRoleNames = [
         'staff',
         'support',
@@ -633,7 +642,7 @@ async function closeTicket(interaction) {
     const ticketId = interaction.options.getString('id');
     
     // Check if user is staff (admin or has staff role)
-    const isStaff = isStaffMember(interaction.member);
+    const isStaff = await isStaffMember(interaction.member, interaction.guild.id);
     
     if (isStaff) {
         // Admin: Show modal to collect closing notes (notes to customer only)
@@ -818,7 +827,7 @@ async function assignTicket(interaction) {
 }
 
 async function generateTicketInvoice(interaction) {
-    if (!isStaffMember(interaction.member)) {
+    if (!(await isStaffMember(interaction.member, interaction.guild.id))) {
         await interaction.reply({
             content: '❌ Only staff members can generate invoices.',
             ephemeral: true
@@ -883,7 +892,7 @@ async function generateTicketInvoice(interaction) {
 
 async function changeCategory(interaction) {
     // Check if user is staff (admin or has staff role)
-    if (!isStaffMember(interaction.member)) {
+    if (!(await isStaffMember(interaction.member, interaction.guild.id))) {
         await interaction.reply({
             content: '❌ Only staff members can change ticket categories.',
             ephemeral: true
@@ -1285,7 +1294,7 @@ async function updatePanels(interaction) {
     
     try {
         // Check if user is staff (admin or has staff role)
-        if (!isStaffMember(interaction.member)) {
+        if (!(await isStaffMember(interaction.member, interaction.guild.id))) {
             await interaction.editReply({
                 content: '❌ You need administrator or staff permissions to use this command.',
                 ephemeral: true
@@ -1405,7 +1414,7 @@ async function handlePanelButton(interaction) {
 
 async function handleCloseButton(interaction) {
     // Check if user is staff (admin or has staff role)
-    const isStaff = isStaffMember(interaction.member);
+    const isStaff = await isStaffMember(interaction.member, interaction.guild.id);
     
     if (isStaff) {
         // Admin: Show modal to collect closing notes (notes to customer only)
@@ -1597,7 +1606,7 @@ async function handleLinkAccountButton(interaction) {
 
 async function handleCompleteServiceButton(interaction) {
     // Check if user is staff
-    if (!isStaffMember(interaction.member)) {
+    if (!(await isStaffMember(interaction.member, interaction.guild.id))) {
         await interaction.reply({
             content: '❌ Only staff members can mark services as complete.',
             ephemeral: true
@@ -1686,7 +1695,7 @@ async function handleCompleteServiceButton(interaction) {
 
 async function handleAddNotesButton(interaction) {
     // Check if user is staff
-    if (!isStaffMember(interaction.member)) {
+    if (!(await isStaffMember(interaction.member, interaction.guild.id))) {
         await interaction.reply({
             content: '❌ Only staff members can add notes to tickets.',
             ephemeral: true

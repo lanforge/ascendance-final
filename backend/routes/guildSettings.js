@@ -21,7 +21,7 @@ router.get('/:guildId', verifyToken, requireAdmin, async (req, res) => {
                 enableTicketLogging: false,
                 enableRoleOnClose: false,
                 ticketCategoryId: null,
-                staffRoleId: null
+                staffRoles: []
             });
         }
         
@@ -48,7 +48,7 @@ router.put('/:guildId', verifyToken, requireAdmin, async (req, res) => {
             'enableTicketLogging',
             'enableRoleOnClose',
             'ticketCategoryId',
-            'staffRoleId'
+            'staffRoles'
         ];
         
         const filteredUpdates = {};

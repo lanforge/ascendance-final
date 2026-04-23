@@ -173,6 +173,8 @@ export const discordAPI = {
   getGuilds: () => apiCall('/discord/guilds'),
   
   getGuild: (guildId) => apiCall(`/discord/guilds/${guildId}`),
+
+  getGuildRoles: (guildId) => apiCall(`/discord/guilds/${guildId}/roles`),
   
   updateGuildSettings: (guildId, settings) => apiCall(`/discord/guilds/${guildId}/settings`, {
     method: 'PUT',

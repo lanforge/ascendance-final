@@ -38,9 +38,9 @@ const guildSettingsSchema = new mongoose.Schema({
         default: null
     },
     
-    staffRoleId: {
-        type: String,
-        default: null
+    staffRoles: {
+        type: [String],
+        default: []
     },
     
     // Timestamps

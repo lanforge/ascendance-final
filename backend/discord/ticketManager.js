@@ -96,13 +96,33 @@ class TicketManager {
                         PermissionsBitField.Flags.AttachFiles
                     ]
                 },
-                // Add staff role permissions if exists
                 {
                     id: guild.roles.everyone.id,
                     deny: [PermissionsBitField.Flags.ViewChannel]
                 }
             ]
         });
+
+        // Add staff roles permissions if any
+        const settings = await GuildSettings.findOne({ guildId });
+        if (settings && settings.staffRoles && settings.staffRoles.length > 0) {
+            for (const roleId of settings.staffRoles) {
+                try {
+                    const role = guild.roles.cache.get(roleId);
+                    if (role) {
+                        await channel.permissionOverwrites.edit(roleId, {
+                            ViewChannel: true,
+                            SendMessages: true,
+                            ReadMessageHistory: true,
+                            AttachFiles: true,
+                            ManageMessages: true
+                        });
+                    }
+                } catch (err) {
+                    console.error(`Error adding role permission to ticket: ${err.message}`);
+                }
+            }
+        }
 
         // Create ticket embed
         const embed = new EmbedBuilder()

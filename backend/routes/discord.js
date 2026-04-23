@@ -301,6 +301,55 @@ router.get('/members/search', verifyToken, async (req, res) => {
  * @desc    Get Discord guilds the bot is in (admin only)
  * @access  Private (Admin)
  */
+/**
+ * @route   GET /api/discord/guilds/:guildId/roles
+ * @desc    Get roles for a specific guild (admin only)
+ * @access  Private (Admin)
+ */
+router.get('/guilds/:guildId/roles', verifyToken, requireAdmin, async (req, res) => {
+    try {
+        const { client } = require('../discord/bot');
+        const { guildId } = req.params;
+
+        if (!client || !client.isReady()) {
+            return res.json({
+                success: false,
+                message: 'Discord bot is not connected',
+                roles: []
+            });
+        }
+
+        const guild = client.guilds.cache.get(guildId);
+        if (!guild) {
+            return res.status(404).json({
+                success: false,
+                message: 'Guild not found',
+                roles: []
+            });
+        }
+
+        const roles = guild.roles.cache.map(role => ({
+            id: role.id,
+            name: role.name,
+            color: role.hexColor,
+            position: role.position
+        })).sort((a, b) => b.position - a.position);
+
+        res.json({
+            success: true,
+            roles
+        });
+
+    } catch (error) {
+        console.error('Get Discord guild roles error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Server error fetching Discord guild roles',
+            roles: []
+        });
+    }
+});
+
 router.get('/guilds', verifyToken, requireAdmin, async (req, res) => {
     try {
         // Import the Discord client from bot.js
