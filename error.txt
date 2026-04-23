@@ -1,0 +1,20 @@
+[plugin:vite:import-analysis] Failed to resolve import "react-icons/fi" from "src/components/pages/Login.jsx". Does the file exist?
+/Users/damian/Desktop/AscendanceBot-UI/src/components/pages/Login.jsx:9:7
+9  |    FiAlertCircle,
+10 |    FiArrowRight
+11 |  } from "react-icons/fi";
+   |          ^
+12 |  const Login = () => {
+13 |    _s();
+    at TransformPluginContext._formatLog (file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:28999:43)
+    at TransformPluginContext.error (file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:28996:14)
+    at normalizeUrl (file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:27119:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:27177:32
+    at async Promise.all (index 4)
+    at async TransformPluginContext.transform (file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:27145:4)
+    at async EnvironmentPluginContainer.transform (file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:28797:14)
+    at async loadAndTransform (file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:22670:26)
+    at async viteTransformMiddleware (file:///Users/damian/Desktop/AscendanceBot-UI/node_modules/vite/dist/node/chunks/config.js:24542:20)
+Click outside, press Esc key, or fix the code to dismiss.
+You can also disable this overlay by setting server.hmr.overlay to false in vite.config.js.
